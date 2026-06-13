@@ -1,0 +1,177 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GERADOR DE SENSI VISZK</title>
+<style>
+body{margin:0;font-family:Arial,sans-serif;background:#07111f;color:#fff}
+header{text-align:center;padding:20px}
+.logo{font-size:42px;color:#00bfff;font-weight:bold}
+.wrap{max-width:1200px;margin:auto;padding:15px}
+.card{background:rgba(255,255,255,.08);backdrop-filter:blur(10px);border-radius:16px;padding:20px;margin:15px 0}
+input,select,button{width:100%;padding:12px;margin:6px 0;border-radius:10px;border:none}
+input,select{background:#10233d;color:#fff}
+button{background:#00bfff;color:white;cursor:pointer}
+button:hover{box-shadow:0 0 20px #00bfff}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+@media(max-width:800px){.grid{grid-template-columns:1fr}}
+.senha{display:flex;justify-content:space-between;background:#10233d;padding:8px;border-radius:8px;margin:5px 0}
+.result{line-height:1.8}
+</style>
+</head>
+<body>
+<header>
+<div class="logo">VISZK</div>
+<div>GERADOR DE SENSI VISZK<br>By: @visnl.mb</div>
+</header>
+
+<div class="wrap">
+<div class="grid">
+
+<div class="card">
+<h2>🔐 Painel Administrador</h2>
+<input id="master" placeholder="Senha Mestra">
+<button onclick="loginAdmin()">Entrar Admin</button>
+
+<div id="adminArea" style="display:none">
+<button onclick="gerarLicenca()">Gerar Licença</button>
+<div id="lista"></div>
+</div>
+</div>
+
+<div class="card">
+<h2>🎫 Painel Cliente</h2>
+<input id="licenca" placeholder="Digite sua licença">
+<button onclick="entrarCliente()">Acessar</button>
+<p id="msg"></p>
+</div>
+
+</div>
+
+<div class="card" id="clienteArea" style="display:none">
+<h2>🎯 Gerador de Sensibilidade</h2>
+
+<input id="busca" placeholder="Pesquisar aparelho">
+
+<select id="celular"></select>
+
+<select id="perfil">
+<option>Iniciante</option>
+<option>Intermediário</option>
+<option>Avançado</option>
+</select>
+
+<button onclick="gerar()">Gerar Sensibilidade</button>
+<button onclick="copiar()">Copiar Configuração</button>
+<button onclick="nova()">Gerar Nova</button>
+<button onclick="resetar()">Resetar</button>
+
+<div id="resultado" class="result"></div>
+</div>
+
+<div class="card" style="text-align:center">
+GERADOR DE SENSI VISZK<br>
+By: @visnl.mb<br>
+Todos os direitos reservados.
+</div>
+</div>
+
+<script>
+if(!localStorage.master) localStorage.master="VISZK2026";
+if(!localStorage.licencas) localStorage.licencas="[]";
+
+const aparelhos=[
+"Galaxy A54","Galaxy S23","Galaxy S24","Galaxy A15","Galaxy A35",
+"Redmi Note 13","Redmi Note 12","Poco X6","Poco X5","Poco F6",
+"Moto G84","Moto G54","Moto Edge 50",
+"iPhone 11","iPhone 12","iPhone 13","iPhone 14","iPhone 15",
+"Realme 12","Realme C67","ROG Phone 7","Honor 90"
+];
+
+const sel=document.getElementById("celular");
+function carregar(lista){
+sel.innerHTML="";
+lista.forEach(a=>{
+let o=document.createElement("option");
+o.textContent=a;
+sel.appendChild(o);
+});
+}
+carregar(aparelhos);
+
+document.getElementById("busca").oninput=e=>{
+let v=e.target.value.toLowerCase();
+carregar(aparelhos.filter(x=>x.toLowerCase().includes(v)));
+};
+
+function loginAdmin(){
+if(document.getElementById("master").value===localStorage.master){
+document.getElementById("adminArea").style.display="block";
+listar();
+}else alert("Senha incorreta");
+}
+
+function gerarLicenca(){
+let lic="VIS-"+Math.random().toString(36).substring(2,10).toUpperCase();
+let l=JSON.parse(localStorage.licencas);
+l.push(lic);
+localStorage.licencas=JSON.stringify(l);
+listar();
+}
+
+function listar(){
+let l=JSON.parse(localStorage.licencas);
+document.getElementById("lista").innerHTML=l.map(x=>
+`<div class='senha'>${x}<button onclick="copiarLic('${x}')">Copiar</button></div>`
+).join("");
+}
+
+function copiarLic(v){
+navigator.clipboard.writeText(v);
+alert("Licença copiada");
+}
+
+function entrarCliente(){
+let l=JSON.parse(localStorage.licencas);
+let v=document.getElementById("licenca").value;
+if(l.includes(v)){
+document.getElementById("clienteArea").style.display="block";
+document.getElementById("msg").innerText="Acesso liberado";
+}else{
+document.getElementById("msg").innerText="Licença inválida";
+}
+}
+
+function r(a,b){return Math.floor(Math.random()*(b-a+1))+a;}
+
+function gerar(){
+let p=document.getElementById("perfil").value;
+let bonus=p==="Iniciante"?0:p==="Intermediário"?30:70;
+
+document.getElementById("resultado").innerHTML=`
+<b>📱 Celular:</b> ${sel.value}<br>
+<b>🎯 Perfil:</b> ${p}<br>
+<b>🕒 Data:</b> ${new Date().toLocaleString()}<br><br>
+
+⚡ Geral: ${r(90,130)+bonus}<br>
+⚡ Red Dot: ${r(80,120)+bonus}<br>
+⚡ Mira 2x: ${r(70,110)+bonus}<br>
+⚡ Mira 4x: ${r(60,100)+bonus}<br>
+⚡ Mira AWM: ${r(40,80)+bonus}<br>
+⚡ Olhadinha: ${r(90,130)+bonus}<br>
+⚡ DPI: ${r(500,900)}
+`;
+}
+
+function copiar(){
+navigator.clipboard.writeText(document.getElementById("resultado").innerText);
+alert("Configuração copiada");
+}
+
+function nova(){gerar();}
+function resetar(){document.getElementById("resultado").innerHTML="";}
+</script>
+</body>
+</html>
